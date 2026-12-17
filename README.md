@@ -1,47 +1,67 @@
 # learning-golang
 
-Go (or Golang) is an open-source programming language created at Google, designed to be fast, simple, and highly concurrent. It has a clean syntax, built-in support for parallelism via goroutines and channels, a powerful standard library, and produces single static binaries. It's commonly used for cloud services, distributed systems, DevOps tooling, and high-performance backends.
+Hands-on Go 1.25 playgrounds for databases, messaging, gRPC, and REST, plus quick language notes.
 
-## Most Used Go Standard Library Packages
+**Purpose:** Practice Go backend patterns with small, runnable playgrounds and keep a concise Go reference handy.
 
-### 📦 Core I/O, OS, and Utilities
+## Quick Start
 
-- **`fmt`** – Text formatting and printing.
-- **`os`** – File system access, environment variables, processes.
-- **`io`** – Core I/O primitives (`Reader`, `Writer`, copying streams).
-- **`bufio`** – Buffered I/O for improved performance.
-- **`path/filepath`** – Cross-platform file path operations.
-- **`flag`** – Command-line argument parsing.
-- **`log`** – Basic logging utilities.
+1. Ensure Go 1.25+ and Docker are installed.
+2. Start shared Postgres + Kafka containers (if needed): `docker compose up -d` (or `./docker-refresh.sh` to reset them).
+3. For Cassandra, Elasticsearch, or Redis, run `docker compose up -d` inside that playground folder.
+4. Enter any `*-playground/` directory and run `go run .` (or `./boot-server.sh` and `./boot-client.sh` in `grpc-playground`).
 
-### 🔤 Strings, Numbers, and Data Handling
+## Playgrounds
 
-- **`strings`** – String manipulation helpers.
-- **`strconv`** – Conversions between strings and numeric/bool types.
-- **`bytes`** – Efficient operations on byte slices.
-- **`encoding/json`** – JSON serialization/deserialization.
-- **`encoding/base64`** – Base64 encode/decode operations.
-- **`sort`** – Sorting primitives and custom collections.
-- **`math`** / **`math/rand`** – Math utilities and randomness.
+| Folder | Focus |
+| --- | --- |
+| `cassandra-playground/` | Cassandra client (includes `docker-compose.yml`) |
+| `elastic-playground/` | Elasticsearch client (includes `docker-compose.yml`) |
+| `grpc-playground/` | gRPC server, client, and protobuf definitions |
+| `kafka-playground/` | Kafka producer/consumer (`kafka-go`) |
+| `postgres-playground/` | PostgreSQL queries and transactions (`lib/pq`) |
+| `redis-playground/` | Redis client (includes `docker-compose.yml`) |
+| `rest-playground/` | HTTP REST server + `test-api.sh` |
 
-### ⏱️ Time, Concurrency, and Context
+## Pointer vs. Value Receivers
 
-- **`time`** – Time handling, durations, timers, and parsing.
-- **`sync`** – Concurrency primitives (mutex, once, wait groups).
-- **`context`** – Deadlines, cancellation, and request-scoped data.
+- Use `*T` (pointer receiver) if the type has a mutex, shared state, needs mutation, or is large.
+- Use `T` (value receiver) for small, immutable-ish value types (like math types).
+- When in doubt for a service, store, or client, default to pointer receivers (avoids copying the struct).
 
-### 🌐 Networking and Web
+<details>
+<summary>Most Used Go Standard Library Packages</summary>
 
-- **`net/http`** – HTTP server and client; widely used in web services.
-- **`net`** – TCP/UDP networking primitives.
-- **`crypto/*`** – Hashing, encryption, TLS, and other crypto tools.
+### Core I/O, OS, and Utilities
 
-## Pointers Receivers vs Value Receivers
+- `fmt` — text formatting and printing.
+- `os` — file system access, environment variables, processes.
+- `io` — core I/O primitives (`Reader`, `Writer`, copying streams).
+- `bufio` — buffered I/O.
+- `path/filepath` — cross-platform file path operations.
+- `flag` — command-line argument parsing.
+- `log` — basic logging utilities.
 
-- Has mutex / shared state / needs mutation / is large? → use \*T.
+### Strings, Numbers, and Data Handling
 
-- Small, immutable-ish value type (like math types)? → use T.
+- `strings` — string manipulation helpers.
+- `strconv` — conversions between strings and numeric/bool types.
+- `bytes` — operations on byte slices.
+- `encoding/json` — JSON serialization/deserialization.
+- `encoding/base64` — Base64 encode/decode operations.
+- `sort` — sorting primitives and custom collections.
+- `math` / `math/rand` — math utilities and randomness.
 
-If you’re ever in doubt and the type is used as a service / store / client, default to pointer receivers.
+### Time, Concurrency, and Context
 
-All arguments passed to methods are copied, so using a pointer receiver means only the pointer is copied, not the entire value. This is more efficient for large structs.
+- `time` — time handling, durations, timers, and parsing.
+- `sync` — concurrency primitives (mutex, once, wait groups).
+- `context` — deadlines, cancellation, and request-scoped data.
+
+### Networking and Web
+
+- `net/http` — HTTP server and client.
+- `net` — TCP/UDP networking primitives.
+- `crypto/*` — hashing, encryption, TLS, and crypto tools.
+
+</details>
